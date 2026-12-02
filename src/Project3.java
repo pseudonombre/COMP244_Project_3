@@ -1,4 +1,7 @@
 import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Properties;
 
 public class Project3 {
 
@@ -16,6 +19,16 @@ public class Project3 {
     public Project3(String username, String password, String schema) {
 	// Fill in code here to initialize conn so it connects to the database
 	// using the provided parameters
+        try {
+            Properties info = new Properties();
+            //set the username and password appropriately
+            info.put("user", username);
+            info.put("password", password);
+            //connect to the database
+            conn = DriverManager.getConnection("jdbc:mysql://CSDB1901/" + schema, info);
+        } catch (SQLException e) {
+            System.out.println("SQL ConnectionError: " + e.getMessage());
+        }
     }
     
     /**  This method implements:
