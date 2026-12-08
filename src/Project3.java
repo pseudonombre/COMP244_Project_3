@@ -1,6 +1,4 @@
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.Properties;
 
 public class Project3 {
@@ -57,6 +55,28 @@ public class Project3 {
      * @param name of the category as  .
      */
     public void searchByCategory(String name) {
+//        select projID, description from project where projID in (
+//                select projID from projectcat where catID = (
+//                select catID from category where name like 'name'));
+        try {
+            PreparedStatement pstmt = conn.prepareStatement("select projID, description from project where projID in " +
+                    "(select projID from projectcat where catID = (select catID from category where name like ?));");
+            pstmt.setString(1, name);
+            ResultSet rst = pstmt.executeQuery();
+            ResultSetMetaData rsmd = rst.getMetaData();
+            for (int i = 0; i < rsmd.getColumnCount(); i++) {
+                System.out.print(rsmd.getColumnName(i + 1) + "\t\t");
+            }
+            System.out.println();
+            while (rst.next()) {
+                int projID = rst.getInt("projID");
+                String description = rst.getString("description");
+                //System.out.println("projID: " + projID + "\tdescription: " + description);
+                System.out.println(projID + "\t\t" + description);
+            }
+        } catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+        }
     }
 
     /** Search by keywords: Display all the project IDs and descriptions of
@@ -130,7 +150,7 @@ public class Project3 {
 	public static void main(String[] args) {
 
         // replace XXXXXX with your student_id, note schema name must match with the schema name in the backend server
-		Project3 db = new Project3("uXXXXXX", "pXXXXXX", "schemaXXXXXXX");
+		Project3 db = new Project3("u274000", "p274000", "schema274000_project");
 		
 		db.listAllProjects();
 		
