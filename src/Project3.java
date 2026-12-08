@@ -15,8 +15,7 @@ public class Project3 {
   * @param schema the mysql schema
   */
     public Project3(String username, String password, String schema) {
-	// Fill in code here to initialize conn so it connects to the database
-	// using the provided parameters
+	    // using the provided parameters
         try {
             Properties info = new Properties();
             //set the username and password appropriately
@@ -28,13 +27,13 @@ public class Project3 {
             System.out.println("SQL ConnectionError: " + e.getMessage());
         }
     }
-    
+
     /**  This method implements:
-     * List all projects: Display for each project, its description, 
-     * the name of the organization(s) that host it and the name of its first category. 
+     * List all projects: Display for each project, its description,
+     * the name of the organization(s) that host it and the name of its first category.
      * Outputs: a table containing for each project, its description, the name of the organization(s)
      *  that host it and the name of its first category.
-     *  @param none. 
+     *  @param none.
      *  @return none.
      */
     public void listAllProjects() {
@@ -82,16 +81,39 @@ public class Project3 {
     }
 
     /**  This method implements: Find project by date: Find the projects (all attributes of project)
-     * that start on a particular date. 
-     * Outputs: displays all the project attributes in a table format. 
+     * that start on a particular date.
+     * Outputs: displays all the project attributes in a table format.
      * Error handling: print an error message if the date inputted is not valid.
-     * @param date: a string  .
+     * @param date: a string.
      */
-    public void findProjectByDate(String date) {
+    public void findProjectByDate(String date) throws SQLException {
+        PreparedStatement pstmt = conn.prepareStatement("" +
+                "SELECT * FROM project WHERE startingDate = ?");
+        pstmt.setString(1, date);
+
+        try {
+            ResultSet rst = pstmt.executeQuery();
+
+            while(rst.next()){
+                int projID = rst.getInt(1);
+                String description = rst.getString(2);
+                Date startingDate = rst.getDate(3);
+                Date endDate = rst.getDate(4);
+                String location = rst.getString(5);
+                int nVolNeeded = rst.getInt(6);
+                String status = rst.getString(7);
+
+                System.out.printf("projID: %d description: %s startingDate: %s endDate: %s " +
+                                "location: %s nVolNeeded: %d status: %s\n", projID, description, startingDate.toString(), endDate.toString(),
+                        location, nVolNeeded, status);
+            }
+        } catch (SQLException e) { //Will only trigger if the date is not valid;=ly formatted
+            System.out.println("SQL Error: " + e.getMessage());
+        }
     }
 
     /** Search by category: Display all the project IDs and descriptions of projects that belong to
-     * the specified category. 
+     * the specified category.
      * Error handling: print an error message if the category cannot be found.
      * @param name of the category as  .
      */
@@ -121,23 +143,23 @@ public class Project3 {
     }
 
     /** Search by keywords: Display all the project IDs and descriptions of
-     * projects whose description matches the keywords entered. 
-     * Outputs: displays project IDs and descriptions of projects whose description matches the keywords entered 
+     * projects whose description matches the keywords entered.
+     * Outputs: displays project IDs and descriptions of projects whose description matches the keywords entered
      * Action: using a single SQL query, this method searches the database for the requested data.
-     * Error handling: print an error message if there are no projects that match the keywords. 
-     * 
+     * Error handling: print an error message if there are no projects that match the keywords.
+     *
      * @param keywords one or more keywords as  .
 	 */
     public void searchByKeywords(String[] keywords) {
     }
 
     /** Change the duration of a timeslot: change the duration of a timeslot to a new value.
-     * Outputs: displays a message that the duration was changed. Returns true if successful, false otherwise 
-     * Action: updates the duration of the specified timeslot in the database 
+     * Outputs: displays a message that the duration was changed. Returns true if successful, false otherwise
+     * Action: updates the duration of the specified timeslot in the database
      * Error handling: print an error message if the timeslot cannot be found.
      * @param projID: project ID
      * @param date: date of timeslot
-     * @param time: starting time of timeslot 
+     * @param time: starting time of timeslot
      * @param newDuration: new duration as inputted from the user.
      */
     public boolean changeDuration(int projID, String date, String time, int newDuration) {
@@ -148,38 +170,38 @@ public class Project3 {
      * Outputs: displays a message that the sign up was complete/incomplete.
      * Action: this method has two actions:
      * Make sure that the timeslot is available: It should check if the status of the project is 'open' and then compare the number of volunteers registered to the number of volunteers needed for the timeslot. If more volunteers are needed for this timeslot, then proceed to Action ii. Otherwise, display a message notifying the volunteer that this timeslot is fulfilled.
-     * Insert the necessary data into the database. 
+     * Insert the necessary data into the database.
      * Error handling: print an error message if the timeslot cannot be found or the volunteer ID cannot be found.
      * @param project ID
      * @param date of timeslot
-     * @param starting time of timeslot 
-     * @param volunteer ID as inputted from the user.	
+     * @param starting time of timeslot
+     * @param volunteer ID as inputted from the user.
      */
     public boolean volunteer (int projID, String date, String time, int VolID) {
     	return false;
     }
 
     /** Add a project: the user needs to specify the information about the project.
-     * Then, the application adds the new project to the database. 
+     * Then, the application adds the new project to the database.
      * Output: a confirmation message when the project has been inserted
-     * Action: this method inserts the project into the database. There are multiple insertions and queries as part of this method. You can use helper methods to split up the work. 
+     * Action: this method inserts the project into the database. There are multiple insertions and queries as part of this method. You can use helper methods to split up the work.
      * Error handling: print an error message if the enddate is earlier than startingDate or if startingDate is earlier than today's date.
      * @param Organization number
      ** NOTE: projID is calculated by the application (increment the current highest projID in the database by 1)
-     * @param description  
-     * @param startingDate  
-     * @param endDate  
-     * @param location  
-     * @param number of volunteers needed  
+     * @param description
+     * @param startingDate
+     * @param endDate
+     * @param location
+     * @param number of volunteers needed
      */
-    
+
     public boolean addProject(int orgNo, String description, String startingDate, String endDate, String location, int nVolunteers) {
     	return true;
     }
     /**
-     * This method implements the functionality necessary to exit the application: 
+     * This method implements the functionality necessary to exit the application:
      * this should allow the user to cleanly exit the application properly.
-     * This should close the connection and any prepared statements.  
+     * This should close the connection and any prepared statements.
      */
     public void exitApplication() {
     }
@@ -188,14 +210,19 @@ public class Project3 {
      * It is sufficient to call each method above once.  This method should not throw any exceptions.
      */
 
-	public static void main(String[] args) {
+	public static void main(String[] args) throws SQLException {
 
         // replace XXXXXX with your student_id, note schema name must match with the schema name in the backend server
+<<<<<<< HEAD
+		Project3 db = new Project3("u277204", "p277204", "schema277204_project");
+=======
 		Project3 db = new Project3("u274000", "p274000", "schema274000_project");
-		
-		db.listAllProjects();
-		
+>>>>>>> origin/master
+
+		//db.listAllProjects();
+
 		db.findProjectByDate("2020-02-09");
+        System.out.println("done");
 		
 		db.searchByCategory("service");
 		
