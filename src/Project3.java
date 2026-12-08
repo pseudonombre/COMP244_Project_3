@@ -1,6 +1,4 @@
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.Properties;
 
 public class Project3 {
@@ -17,8 +15,7 @@ public class Project3 {
   * @param schema the mysql schema
   */
     public Project3(String username, String password, String schema) {
-	// Fill in code here to initialize conn so it connects to the database
-	// using the provided parameters
+	    // using the provided parameters
         try {
             Properties info = new Properties();
             //set the username and password appropriately
@@ -46,9 +43,32 @@ public class Project3 {
      * that start on a particular date. 
      * Outputs: displays all the project attributes in a table format. 
      * Error handling: print an error message if the date inputted is not valid.
-     * @param date: a string  .
+     * @param date: a string.
      */
-    public void findProjectByDate(String date) {
+    public void findProjectByDate(String date) throws SQLException {
+        PreparedStatement pstmt = conn.prepareStatement("" +
+                "SELECT * FROM project WHERE startingDate = ?");
+        pstmt.setString(1, date);
+
+        try {
+            ResultSet rst = pstmt.executeQuery();
+
+            while(rst.next()){
+                int projID = rst.getInt(1);
+                String description = rst.getString(2);
+                Date startingDate = rst.getDate(3);
+                Date endDate = rst.getDate(4);
+                String location = rst.getString(5);
+                int nVolNeeded = rst.getInt(6);
+                String status = rst.getString(7);
+
+                System.out.printf("projID: %d description: %s startingDate: %s endDate: %s " +
+                                "location: %s nVolNeeded: %d status: %s\n", projID, description, startingDate.toString(), endDate.toString(),
+                        location, nVolNeeded, status);
+            }
+        } catch (SQLException e) { //Will only trigger if the date is not valid;=ly formatted
+            System.out.println("SQL Error: " + e.getMessage());
+        }
     }
 
     /** Search by category: Display all the project IDs and descriptions of projects that belong to
@@ -127,14 +147,15 @@ public class Project3 {
      * It is sufficient to call each method above once.  This method should not throw any exceptions.
      */
 
-	public static void main(String[] args) {
+	public static void main(String[] args) throws SQLException {
 
         // replace XXXXXX with your student_id, note schema name must match with the schema name in the backend server
-		Project3 db = new Project3("uXXXXXX", "pXXXXXX", "schemaXXXXXXX");
+		Project3 db = new Project3("u277204", "p277204", "schema277204_project");
 		
-		db.listAllProjects();
+		//db.listAllProjects();
 		
 		db.findProjectByDate("2020-02-09");
+        System.out.println("done");
 		
 		db.searchByCategory("service");
 		
