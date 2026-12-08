@@ -231,13 +231,86 @@ public class Project3 {
      * Make sure that the timeslot is available: It should check if the status of the project is 'open' and then compare the number of volunteers registered to the number of volunteers needed for the timeslot. If more volunteers are needed for this timeslot, then proceed to Action ii. Otherwise, display a message notifying the volunteer that this timeslot is fulfilled.
      * Insert the necessary data into the database.
      * Error handling: print an error message if the timeslot cannot be found or the volunteer ID cannot be found.
-     * @param project ID
+     * @param projID ID
      * @param date of timeslot
-     * @param starting time of timeslot
-     * @param volunteer ID as inputted from the user.
+     * @param time time of timeslot
+     * @param VolID ID as inputted from the user.
      */
-    public boolean volunteer (int projID, String date, String time, int VolID) {
-    	return false;
+    public boolean volunteer (int projID, String date, String time, int VolID) throws SQLException {
+        //If the project isn't open
+        if (!projectIsOpen(projID, date, time)){
+            System.out.println("The project is not open");
+            return false;
+        }
+
+        //If the project is fully booked
+        if (projectIsFull(projID)){
+            System.out.println("The project is fully booked");
+            return false;
+        }
+
+        try{
+            insertIntoProjVolunteers(VolID, projID, date, time);
+            return true;
+        } catch(SQLException e){
+            System.out.println("SQL Exception: " + e.getMessage());
+            return false;
+        }
+    }
+
+    //Returns true if the project "open". False if it is "past" or an error occurred
+    private boolean projectIsOpen(int projID, String date, String time)  {
+        try{
+            PreparedStatement pstmt = conn.prepareStatement(""+
+                    "select status from timeslot join project using (projID) " +
+                    "where projID = ? and Day = ? and startingTime = ?;");
+
+            pstmt.setInt(1, projID);
+            pstmt.setString(2, date);
+            pstmt.setString(3, time);
+
+            ResultSet rst = pstmt.executeQuery();
+            rst.next();
+            if (rst.getString(1).equals("open")){
+                return true;
+            }
+            else{
+                return false;
+            }
+        } catch(SQLException e){
+            System.out.println("SQL Error: " + e.getMessage());
+            return false;
+        }
+    }
+
+    //Returns true if the project is full (no more volunteers needed). False if the project still has room or sql error
+    private boolean projectIsFull(int projID) throws SQLException {
+        try{
+            PreparedStatement pstmt = conn.prepareStatement("" +
+                    "select (nVolNeeded - coalesce(nVolRegistered, 0)) from project " +
+                    "left join (select projID, count(distinct VolID) as 'nVolRegistered' from ProjVolunteers group by projID) as TT " +
+                    "using (projID) where projID = ?;");
+
+            pstmt.setInt(1, projID);
+            ResultSet rst = pstmt.executeQuery();
+            rst.next();
+
+            return rst.getInt(1) == 0;
+        } catch(SQLException e){
+            System.out.println("SQL Error: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private void insertIntoProjVolunteers(int VolID, int projID, String date, String time) throws SQLException {
+        PreparedStatement pstmt = conn.prepareStatement("" +
+                "insert into ProjVolunteers values(?, ?, ?, ?);");
+        pstmt.setInt(1, VolID);
+        pstmt.setInt(2, projID);
+        pstmt.setString(3, date);
+        pstmt.setString(4, time);
+
+        int rows = pstmt.executeUpdate();
     }
 
     /** Add a project: the user needs to specify the information about the project.
@@ -312,13 +385,14 @@ public class Project3 {
 		
 		//db.searchByCategory("service");
 		
-		String[] stuff = {"gcc", "ayugdahd; select * from timeslot"};
+		//String[] stuff = {"gcc", "ayugdahd; select * from timeslot"};
 		
-		db.searchByKeywords(stuff);
+		//db.searchByKeywords(stuff);
 		
 		//db.changeDuration(2212, "2021-10-24", "10:00:00", 7 );
-		
-		db.volunteer(2211, "20222-02-09","14:00:00", 5688);
+
+		db.volunteer(2211, "2022-02-09","14:00:00", 5555);
+        //db.volunteer(2211, "20222-02-09","14:00:00", 5688);
 		
 		//db.addProject(10001, "Christmas Potluck", "2024-12-24", "2024-12-25", "MAPS", 25);
 		
