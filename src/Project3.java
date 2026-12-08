@@ -123,17 +123,21 @@ public class Project3 {
 //        select projID, description from project where projID in (
 //                select projID from projectcat where catID = (
 //                select catID from category where name like 'name'));
-        System.out.println("Searching in category " + name);
         try {
-            PreparedStatement pstmt = conn.prepareStatement("select projID, description from project where projID in " +
-                    "(select projID from projectcat where catID = (select catID from category where name like ?));");
+            PreparedStatement pstmt = conn.prepareStatement("select catID from category where name like ?;");
             pstmt.setString(1, name);
             ResultSet rst = pstmt.executeQuery();
+            if(!rst.next()) { System.out.println("No category with name \"" + name + "\""); return; }
+            pstmt = conn.prepareStatement("select projID, description from project where projID in " +
+                    "(select projID from projectcat where catID in (select catID from category where name like ?));");
+            pstmt.setString(1, name);
+            rst = pstmt.executeQuery();
             ResultSetMetaData rsmd = rst.getMetaData();
+            System.out.println("Listing projects in \"" + name + "\"");
             for (int i = 0; i < rsmd.getColumnCount(); i++) {
                 System.out.print(rsmd.getColumnName(i + 1) + "\t\t");
             }
-            System.out.println("Listing projects in \"" + name + "\"");
+            System.out.println();
             while (rst.next()) {
                 int projID = rst.getInt("projID");
                 String description = rst.getString("description");
