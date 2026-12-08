@@ -1,3 +1,5 @@
+import com.sun.security.jgss.GSSUtil;
+
 import java.sql.*;
 import java.util.Properties;
 
@@ -158,6 +160,41 @@ public class Project3 {
      * @param keywords one or more keywords as  .
 	 */
     public void searchByKeywords(String[] keywords) {
+        System.out.println("Projects that match any keyword given:");
+
+        try{
+            String command = "";
+            for (int i = 0; i < keywords.length; i++){
+                if (i == 0){
+                    command += "description like '%" + keywords[i] + "%'";
+                }
+                else{
+                    command += " or description like '%" + keywords[i] + "%'";
+                }
+            }
+
+            PreparedStatement pstmt = conn.prepareStatement(""+
+                    "select projID, description from project where " + command);
+
+            ResultSet rst = pstmt.executeQuery();
+
+            boolean isEmpty = rst.next();
+            if (!isEmpty){
+                throw new SQLException("No projects matched any of the keywords given");
+            }
+
+            while (isEmpty){
+                int projID = rst.getInt(1);
+                String description = rst.getString(2);
+
+                System.out.printf("projID: %d description: %s\n", projID, description);
+                isEmpty = rst.next();
+            }
+
+        } catch (SQLException e){
+            System.out.println("SQL Error: " + e.getMessage());
+        }
+
     }
 
     /** Change the duration of a timeslot: change the duration of a timeslot to a new value.
@@ -266,8 +303,8 @@ public class Project3 {
 	public static void main(String[] args) throws SQLException {
 
         // replace XXXXXX with your student_id, note schema name must match with the schema name in the backend server
-		//Project3 db = new Project3("u277204", "p277204", "schema277204_project");
-		Project3 db = new Project3("u274000", "p274000", "schema274000_project");
+		Project3 db = new Project3("u277204", "p277204", "schema277204_project");
+		//Project3 db = new Project3("u274000", "p274000", "schema274000_project");
 
 		//db.listAllProjects();
 
@@ -279,11 +316,11 @@ public class Project3 {
 		
 		db.searchByKeywords(stuff);
 		
-		db.changeDuration(2212, "2021-10-24", "10:00:00", 7 );
+		//db.changeDuration(2212, "2021-10-24", "10:00:00", 7 );
 		
 		db.volunteer(2211, "20222-02-09","14:00:00", 5688);
 		
-		db.addProject(10001, "Christmas Potluck", "2024-12-24", "2024-12-25", "MAPS", 25);
+		//db.addProject(10001, "Christmas Potluck", "2024-12-24", "2024-12-25", "MAPS", 25);
 		
 		db.exitApplication();
 	}
