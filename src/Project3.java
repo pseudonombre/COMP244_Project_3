@@ -15,7 +15,8 @@ public class Project3 {
   * @param schema the mysql schema
   */
     public Project3(String username, String password, String schema) {
-	    // using the provided parameters
+	// Fill in code here to initialize conn so it connects to the database
+	// using the provided parameters
         try {
             Properties info = new Properties();
             //set the username and password appropriately
@@ -43,32 +44,9 @@ public class Project3 {
      * that start on a particular date. 
      * Outputs: displays all the project attributes in a table format. 
      * Error handling: print an error message if the date inputted is not valid.
-     * @param date: a string.
+     * @param date: a string  .
      */
-    public void findProjectByDate(String date) throws SQLException {
-        PreparedStatement pstmt = conn.prepareStatement("" +
-                "SELECT * FROM project WHERE startingDate = ?");
-        pstmt.setString(1, date);
-
-        try {
-            ResultSet rst = pstmt.executeQuery();
-
-            while(rst.next()){
-                int projID = rst.getInt(1);
-                String description = rst.getString(2);
-                Date startingDate = rst.getDate(3);
-                Date endDate = rst.getDate(4);
-                String location = rst.getString(5);
-                int nVolNeeded = rst.getInt(6);
-                String status = rst.getString(7);
-
-                System.out.printf("projID: %d description: %s startingDate: %s endDate: %s " +
-                                "location: %s nVolNeeded: %d status: %s\n", projID, description, startingDate.toString(), endDate.toString(),
-                        location, nVolNeeded, status);
-            }
-        } catch (SQLException e) { //Will only trigger if the date is not valid;=ly formatted
-            System.out.println("SQL Error: " + e.getMessage());
-        }
+    public void findProjectByDate(String date) {
     }
 
     /** Search by category: Display all the project IDs and descriptions of projects that belong to
@@ -77,6 +55,28 @@ public class Project3 {
      * @param name of the category as  .
      */
     public void searchByCategory(String name) {
+//        select projID, description from project where projID in (
+//                select projID from projectcat where catID = (
+//                select catID from category where name like 'name'));
+        try {
+            PreparedStatement pstmt = conn.prepareStatement("select projID, description from project where projID in " +
+                    "(select projID from projectcat where catID = (select catID from category where name like ?));");
+            pstmt.setString(1, name);
+            ResultSet rst = pstmt.executeQuery();
+            ResultSetMetaData rsmd = rst.getMetaData();
+            for (int i = 0; i < rsmd.getColumnCount(); i++) {
+                System.out.print(rsmd.getColumnName(i + 1) + "\t\t");
+            }
+            System.out.println();
+            while (rst.next()) {
+                int projID = rst.getInt("projID");
+                String description = rst.getString("description");
+                //System.out.println("projID: " + projID + "\tdescription: " + description);
+                System.out.println(projID + "\t\t" + description);
+            }
+        } catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+        }
     }
 
     /** Search by keywords: Display all the project IDs and descriptions of
@@ -147,15 +147,14 @@ public class Project3 {
      * It is sufficient to call each method above once.  This method should not throw any exceptions.
      */
 
-	public static void main(String[] args) throws SQLException {
+	public static void main(String[] args) {
 
         // replace XXXXXX with your student_id, note schema name must match with the schema name in the backend server
-		Project3 db = new Project3("u277204", "p277204", "schema277204_project");
+		Project3 db = new Project3("u274000", "p274000", "schema274000_project");
 		
-		//db.listAllProjects();
+		db.listAllProjects();
 		
 		db.findProjectByDate("2020-02-09");
-        System.out.println("done");
 		
 		db.searchByCategory("service");
 		
