@@ -87,6 +87,8 @@ public class Project3 {
      * @param date: a string.
      */
     public void findProjectByDate(String date) throws SQLException {
+        System.out.println("Projects on " + date);
+
         PreparedStatement pstmt = conn.prepareStatement("" +
                 "SELECT * FROM project WHERE startingDate = ?");
         pstmt.setString(1, date);
@@ -121,6 +123,7 @@ public class Project3 {
 //        select projID, description from project where projID in (
 //                select projID from projectcat where catID = (
 //                select catID from category where name like 'name'));
+        System.out.println("Searching in category " + name);
         try {
             PreparedStatement pstmt = conn.prepareStatement("select projID, description from project where projID in " +
                     "(select projID from projectcat where catID = (select catID from category where name like ?));");
@@ -163,7 +166,22 @@ public class Project3 {
      * @param newDuration: new duration as inputted from the user.
      */
     public boolean changeDuration(int projID, String date, String time, int newDuration) {
-    	return false;
+        //update timeslot set duration = ? where (projID = ? and day = ? and startingTime = ?)
+        System.out.println("Updating timeslot...");
+        try {
+            PreparedStatement pstmt = conn.prepareStatement(
+                    "update timeslot set duration = ? where (projID = ? and day = ? and startingTime = ?);");
+            pstmt.setInt(1, newDuration);
+            pstmt.setInt(2, projID);
+            pstmt.setString(3, date);
+            pstmt.setString(4, time);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+            return false;
+        }
+        System.out.println("done");
+        return true;
     }
 
     /** Volunteer for a timeslot: this method allows the user to volunteer for a timeslot.
@@ -213,18 +231,14 @@ public class Project3 {
 	public static void main(String[] args) throws SQLException {
 
         // replace XXXXXX with your student_id, note schema name must match with the schema name in the backend server
-<<<<<<< HEAD
-		Project3 db = new Project3("u277204", "p277204", "schema277204_project");
-=======
+		//Project3 db = new Project3("u277204", "p277204", "schema277204_project");
 		Project3 db = new Project3("u274000", "p274000", "schema274000_project");
->>>>>>> origin/master
 
 		//db.listAllProjects();
 
-		db.findProjectByDate("2020-02-09");
-        System.out.println("done");
+		//db.findProjectByDate("2020-02-09");
 		
-		db.searchByCategory("service");
+		//db.searchByCategory("service");
 		
 		String[] stuff = {"gcc", "ayugdahd; select * from timeslot"};
 		
