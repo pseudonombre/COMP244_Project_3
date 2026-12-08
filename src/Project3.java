@@ -214,7 +214,34 @@ public class Project3 {
      */
 
     public boolean addProject(int orgNo, String description, String startingDate, String endDate, String location, int nVolunteers) {
-    	return true;
+    	//insert into project values((select max(projID) from project) + 1, ?, ?, ?, ?, ?, 'open');
+        //insert into hosts values(?, (select max(projID) from project));
+        System.out.println("Inserting project...");
+        try {
+            PreparedStatement pstmt = conn.prepareStatement("select max(projID) from project;");
+            ResultSet rst = pstmt.executeQuery();
+            rst.next();
+            int newID = rst.getInt(1) + 1;
+            pstmt = conn.prepareStatement(
+                    "insert into project values(?, ?, ?, ?, ?, ?, 'open');");
+            pstmt.setInt(1, newID);
+            pstmt.setString(2, description);
+            pstmt.setString(3, startingDate);
+            pstmt.setString(4, endDate);
+            pstmt.setString(5, location);
+            pstmt.setInt(6, nVolunteers);
+            pstmt.executeUpdate();
+            pstmt = conn.prepareStatement(
+                    "insert into hosts values(?, ?);");
+            pstmt.setInt(1, orgNo);
+            pstmt.setInt(2, newID);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+            return false;
+        }
+        System.out.println("done");
+        return true;
     }
     /**
      * This method implements the functionality necessary to exit the application:
