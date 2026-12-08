@@ -217,6 +217,10 @@ public class Project3 {
     	//insert into project values((select max(projID) from project) + 1, ?, ?, ?, ?, ?, 'open');
         //insert into hosts values(?, (select max(projID) from project));
         System.out.println("Inserting project...");
+        if (startingDate.compareTo(endDate) > 0) {
+            System.out.println("end date before start");
+            return false;
+        }
         try {
             PreparedStatement pstmt = conn.prepareStatement("select max(projID) from project;");
             ResultSet rst = pstmt.executeQuery();
