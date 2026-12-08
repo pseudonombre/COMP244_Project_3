@@ -366,7 +366,10 @@ public class Project3 {
      * this should allow the user to cleanly exit the application properly.
      * This should close the connection and any prepared statements.
      */
-    public void exitApplication() {
+    public void exitApplication() throws SQLException {
+        if (conn != null){
+            conn.close();
+        }
     }
     /**
      * This is the main method that should test all the methods above.
