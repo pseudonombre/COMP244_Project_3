@@ -38,6 +38,47 @@ public class Project3 {
      *  @return none.
      */
     public void listAllProjects() {
+//        select project.description, organization.name as 'host', category.name as 'category'
+//        from project join hosts using (projID)
+//        join organization using (OrgNo)
+//        join projectcat using (projID)
+//        join category using (catID)
+//        where ranking = 1;
+        try {
+            PreparedStatement pstmt = conn.prepareStatement(
+                    "select projID, project.description, organization.name as 'host', category.name as 'category'"+
+                    "from project join hosts using (projID)"+
+                    "join organization using (OrgNo)"+
+                    "join projectcat using (projID)"+
+                    "join category using (catID)"+
+                    "where ranking = 1;");
+            ResultSet rst = pstmt.executeQuery();
+//            ResultSetMetaData rsmd = rst.getMetaData();
+//            for (int i = 0; i < rsmd.getColumnCount(); i++) {
+//                System.out.print(rsmd.getColumnName(i + 1) + "\t\t");
+//            }
+            System.out.println("All projects:");
+            int pastID = -1;
+            int projID;
+            String description = "";
+            String hosts = "";
+            String category = "";
+            while (rst.next()) {
+                projID = rst.getInt("projID");
+                if (pastID == projID) {
+                    hosts += ", " + rst.getString("host");
+                } else {
+                    if (description != "") { System.out.println("description: " + description +
+                            " \thost(s): " + hosts + " \tcategory: " + category); }
+                    description = rst.getString("description");
+                    hosts = rst.getString("host");
+                    category = rst.getString("category");
+                    pastID = projID;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("SQL Error: " + e.getMessage());
+        }
     }
 
     /**  This method implements: Find project by date: Find the projects (all attributes of project)
@@ -67,7 +108,7 @@ public class Project3 {
             for (int i = 0; i < rsmd.getColumnCount(); i++) {
                 System.out.print(rsmd.getColumnName(i + 1) + "\t\t");
             }
-            System.out.println();
+            System.out.println("Listing projects in \"" + name + "\"");
             while (rst.next()) {
                 int projID = rst.getInt("projID");
                 String description = rst.getString("description");
